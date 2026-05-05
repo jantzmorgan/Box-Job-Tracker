@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>Box Job Tracker</title>
+
+	<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<div class="app-shell">
+
+		<header class="app-header">
+			<div class="brand-block">
+				<div class="brand-mark">BOX</div>
+
+				<div>
+					<h1>Box Job Tracker</h1>
+					<p>Job-first pay app, sub bill, cash, and accrual dashboard.</p>
+				</div>
+			</div>
+
+			<div class="header-actions">
+				<button id="seedDataBtn" class="secondary-btn">Load Sample Data</button>
+				<button id="clearDataBtn" class="danger-btn">Clear Data</button>
+			</div>
+		</header>
+
+		<main class="desktop-grid">
+
+			<aside class="sidebar">
+
+				<section class="panel view-panel">
+					<h2>View Mode</h2>
+
+					<button class="view-btn active" data-view="cash">
+						<span>Cash View</span>
+						<small>Money actually received and paid</small>
+					</button>
+
+					<button class="view-btn" data-view="accrual">
+						<span>Accrual View</span>
+						<small>Pay apps minus sub bills</small>
+					</button>
+
+					<button class="view-btn" data-view="payapp">
+						<span>Pay App Reality View</span>
+						<small>Expected job truth before cash arrives</small>
+					</button>
+
+					<p id="viewDescription" class="view-description">
+						Cash View shows customer payments received minus sub payments made.
+					</p>
+				</section>
+
+				<section class="panel job-list-panel">
+					<div class="panel-heading">
+						<h2>Jobs</h2>
+						<span id="activeJobCount" class="count-pill">0</span>
+					</div>
+
+					<input type="text" id="jobSearchInput" class="search-input" placeholder="Search jobs, customers, status...">
+
+					<div id="jobsList" class="jobs-list"></div>
+				</section>
+
+			</aside>
+
+			<section class="workspace">
+
+				<section class="summary-strip">
+					<div class="summary-card">
+						<span>Total Pay Apps</span>
+						<strong id="totalPayApps">$0.00</strong>
+					</div>
+
+					<div class="summary-card">
+						<span>Customer Paid</span>
+						<strong id="totalCustomerPaid">$0.00</strong>
+					</div>
+
+					<div class="summary-card">
+						<span>Sub Bills</span>
+						<strong id="totalSubBills">$0.00</strong>
+					</div>
+
+					<div class="summary-card">
+						<span>Subs Paid</span>
+						<strong id="totalSubPaid">$0.00</strong>
+					</div>
+
+					<div class="summary-card main-profit-card">
+						<span id="mainProfitLabel">Cash Position</span>
+						<strong id="mainProfitAmount">$0.00</strong>
+					</div>
+
+					<div class="summary-card">
+						<span>Open Receivable</span>
+						<strong id="openReceivable">$0.00</strong>
+					</div>
+
+					<div class="summary-card">
+						<span>Open Sub Payable</span>
+						<strong id="openSubPayable">$0.00</strong>
+					</div>
+				</section>
+
+				<section class="main-content-grid">
+
+					<section class="forms-column">
+
+						<section class="panel form-panel">
+							<div class="panel-heading">
+								<h2 id="jobFormTitle">Add Job</h2>
+								<button id="cancelJobEditBtn" class="ghost-btn hidden" type="button">Cancel Edit</button>
+							</div>
+
+							<form id="jobForm">
+								<input type="hidden" id="editingJobId">
+
+								<label>
+									Job Name
+									<input type="text" id="jobName" required placeholder="Example: Edmond School Remodel">
+								</label>
+
+								<label>
+									Customer Name
+									<input type="text" id="customerName" required placeholder="Example: Edmond Public Schools">
+								</label>
+
+								<label>
+									Status
+									<select id="jobStatus">
+										<option value="Drafting Pay App">Drafting Pay App</option>
+										<option value="Pay App Sent">Pay App Sent</option>
+										<option value="Waiting on Customer Payment">Waiting on Customer Payment</option>
+										<option value="Ready to Pay Subs">Ready to Pay Subs</option>
+										<option value="Partially Paid Subs">Partially Paid Subs</option>
+										<option value="Closed">Closed</option>
+										<option value="Needs Review">Needs Review</option>
+									</select>
+								</label>
+
+								<label>
+									Notes
+									<textarea id="jobNotes" rows="3" placeholder="Job notes..."></textarea>
+								</label>
+
+								<button id="jobSubmitBtn" type="submit" class="primary-btn">Add Job</button>
+							</form>
+						</section>
+
+						<section class="panel form-panel">
+							<div class="panel-heading">
+								<h2 id="subBillFormTitle">Add Sub Bill</h2>
+								<button id="cancelSubBillEditBtn" class="ghost-btn hidden" type="button">Cancel Edit</button>
+							</div>
+
+							<form id="subBillForm">
+								<input type="hidden" id="editingSubBillId">
+
+								<label>
+									Job
+									<select id="subBillJob" required></select>
+								</label>
+
+								<label>
+									Subcontractor
+									<input type="text" id="subcontractor" required placeholder="Example: ABC Concrete">
+								</label>
+
+								<label>
+									Invoice Number
+									<input type="text" id="invoiceNumber" placeholder="Example: INV-1042">
+								</label>
+
+								<div class="two-fields">
+									<label>
+										Bill Month
+										<input type="month" id="billMonth" required>
+									</label>
+
+									<label>
+										Bill Date
+										<input type="date" id="billDate" required>
+									</label>
+								</div>
+
+								<div class="two-fields">
+									<label>
+										Gross Amount
+										<input type="number" id="subGrossAmount" min="0" step="0.01" required placeholder="0.00">
+									</label>
+
+									<label>
+										Retainage %
+										<input type="number" id="subRetainagePercent" min="0" max="100" step="0.01" value="5">
+									</label>
+								</div>
+
+								<div class="two-fields">
+									<label>
+										Paid?
+										<select id="subPaid">
+											<option value="no">No</option>
+											<option value="yes">Yes</option>
+										</select>
+									</label>
+
+									<label>
+										Payment Date
+										<input type="date" id="subPaymentDate">
+									</label>
+								</div>
+
+								<label>
+									Notes
+									<textarea id="subNotes" rows="3" placeholder="Sub bill notes..."></textarea>
+								</label>
+
+								<button id="subBillSubmitBtn" type="submit" class="primary-btn">Add Sub Bill</button>
+							</form>
+						</section>
+
+						<section class="panel form-panel">
+							<div class="panel-heading">
+								<h2 id="payAppFormTitle">Add Pay App</h2>
+								<button id="cancelPayAppEditBtn" class="ghost-btn hidden" type="button">Cancel Edit</button>
+							</div>
+
+							<form id="payAppForm">
+								<input type="hidden" id="editingPayAppId">
+
+								<label>
+									Job
+									<select id="payAppJob" required></select>
+								</label>
+
+								<label>
+									Pay App Number
+									<input type="text" id="payAppNumber" required placeholder="Example: Pay App #4">
+								</label>
+
+								<div class="two-fields">
+									<label>
+										Billing Month
+										<input type="month" id="payAppMonth" required>
+									</label>
+
+									<label>
+										Date Sent
+										<input type="date" id="payAppDateSent" required>
+									</label>
+								</div>
+
+								<div class="two-fields">
+									<label>
+										Gross Amount
+										<input type="number" id="payAppGrossAmount" min="0" step="0.01" required placeholder="0.00">
+									</label>
+
+									<label>
+										Retainage %
+										<input type="number" id="payAppRetainagePercent" min="0" max="100" step="0.01" value="0">
+									</label>
+								</div>
+
+								<div class="two-fields">
+									<label>
+										Paid?
+										<select id="payAppPaid">
+											<option value="no">No</option>
+											<option value="yes">Yes</option>
+										</select>
+									</label>
+
+									<label>
+										Payment Date
+										<input type="date" id="payAppPaymentDate">
+									</label>
+								</div>
+
+								<label>
+									Notes
+									<textarea id="payAppNotes" rows="3" placeholder="Pay app notes..."></textarea>
+								</label>
+
+								<button id="payAppSubmitBtn" type="submit" class="primary-btn">Add Pay App</button>
+							</form>
+						</section>
+
+					</section>
+
+					<section class="detail-column">
+
+						<section id="emptyJobMessage" class="panel empty-panel">
+							Select a job from the left to view details.
+						</section>
+
+						<section id="jobDetailView" class="panel detail-panel hidden">
+
+							<div class="detail-header">
+								<div>
+									<h2 id="selectedJobName">Job Name</h2>
+									<p id="selectedCustomerName">Customer Name</p>
+								</div>
+
+								<span id="selectedJobStatus" class="status-pill">Status</span>
+							</div>
+
+							<p id="selectedJobNotes" class="job-notes"></p>
+
+							<div class="job-kpi-grid">
+								<div class="job-kpi">
+									<span>Pay Apps</span>
+									<strong id="jobPayAppTotal">$0.00</strong>
+								</div>
+
+								<div class="job-kpi">
+									<span>Customer Paid</span>
+									<strong id="jobCustomerPaidTotal">$0.00</strong>
+								</div>
+
+								<div class="job-kpi">
+									<span>Sub Bills</span>
+									<strong id="jobSubBillTotal">$0.00</strong>
+								</div>
+
+								<div class="job-kpi">
+									<span>Subs Paid</span>
+									<strong id="jobSubPaidTotal">$0.00</strong>
+								</div>
+
+								<div class="job-kpi main-kpi">
+									<span id="jobProfitLabel">Cash Position</span>
+									<strong id="jobProfitAmount">$0.00</strong>
+								</div>
+							</div>
+
+							<div class="table-card">
+								<div class="table-heading">
+									<h3>Customer Pay Apps</h3>
+								</div>
+
+								<div class="table-scroll">
+									<table>
+										<thead>
+											<tr>
+												<th>Pay App</th>
+												<th>Month</th>
+												<th>Date Sent</th>
+												<th>Gross</th>
+												<th>Retainage</th>
+												<th>Net Expected</th>
+												<th>Paid</th>
+												<th>Payment Date</th>
+												<th>Actions</th>
+											</tr>
+										</thead>
+
+										<tbody id="payAppsTableBody"></tbody>
+									</table>
+								</div>
+							</div>
+
+							<div class="table-card">
+								<div class="table-heading">
+									<h3>Sub Bills</h3>
+								</div>
+
+								<div class="table-scroll">
+									<table>
+										<thead>
+											<tr>
+												<th>Subcontractor</th>
+												<th>Invoice</th>
+												<th>Month</th>
+												<th>Bill Date</th>
+												<th>Gross</th>
+												<th>Retainage</th>
+												<th>Net Amount</th>
+												<th>Paid</th>
+												<th>Payment Date</th>
+												<th>Actions</th>
+											</tr>
+										</thead>
+
+										<tbody id="subBillsTableBody"></tbody>
+									</table>
+								</div>
+							</div>
+
+						</section>
+
+					</section>
+
+				</section>
+
+			</section>
+
+		</main>
+
+	</div>
+
+	<script src="script.js"></script>
+</body>
+
+</html>
